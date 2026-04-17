@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>MOJICA | Scripting Masterclass</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #050505; color: white; font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .mojica-gradient { background: linear-gradient(90deg, #3b82f6 0%, #9333ea 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .code-block { background: #000; padding: 15px; border-radius: 10px; font-family: 'Fira Code', monospace; color: #34d399; font-size: 12px; border: 1px solid #27272a; margin-top: 5px; overflow-x: auto; }
+        .step-label { color: #a855f7; font-weight: bold; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; margin-top: 20px; display: block; }
+        .card-mojica { background: #0f0f12; border: 1px solid #1f1f23; transition: 0.4s; }
+        .card-mojica:hover { border-color: #3b82f6; transform: translateY(-5px); }
+        .completed { border-color: #22c55e !important; box-shadow: 0 0 15px rgba(34, 197, 94, 0.2); }
+        .nav-btn { font-size: 11px; letter-spacing: 1px; font-weight: bold; text-transform: uppercase; transition: 0.3s; }
+    </style>
+</head>
+<body class="p-6">
+
+    <div id="auth-screen" class="max-w-md mx-auto mt-20 p-10 bg-[#0a0a0c] rounded-3xl border border-zinc-800 shadow-2xl">
+        <h1 class="text-4xl font-black mb-2 text-center mojica-gradient">MOJICA</h1>
+        <p class="text-[10px] text-center tracking-[5px] text-zinc-500 mb-10 uppercase">Scripting Masterclass</p>
+        <input type="text" id="user" placeholder="Usuario de Alumno" class="w-full p-4 mb-4 rounded-xl bg-zinc-900 border border-zinc-800 outline-none text-sm">
+        <input type="password" id="pass" placeholder="Contraseña" class="w-full p-4 mb-8 rounded-xl bg-zinc-900 border border-zinc-800 outline-none text-sm">
+        <button onclick="handleAuth()" class="w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-xl font-bold uppercase text-xs tracking-widest transition-all shadow-lg shadow-blue-500/20">Iniciar Entrenamiento</button>
+    </div>
+
+    <div id="main-panel" class="hidden max-w-7xl mx-auto">
+        
+        <nav class="flex justify-between items-center mb-16 border-b border-zinc-900 pb-6">
+            <div class="flex gap-8">
+                <button onclick="showSection('courses')" class="nav-btn text-blue-500 hover:text-white"><i class="fas fa-home mr-2"></i>Principal</button>
+                <button onclick="showSection('about')" class="nav-btn text-zinc-500 hover:text-white"><i class="fas fa-info-circle mr-2"></i>Acerca de Nosotros</button>
+            </div>
+            <div class="text-right">
+                <span id="prog-val" class="text-4xl font-black text-white">0%</span>
+            </div>
+        </nav>
+
+        <section id="section-courses">
+            <div class="mb-12">
+                <h2 class="text-5xl font-black mojica-gradient italic italic uppercase">Cursos Disponibles</h2>
+                <p class="text-zinc-500 text-xs tracking-widest mt-2">Domina el desarrollo de MTA:SA paso a paso</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="courses-grid"></div>
+        </section>
+
+        <section id="section-about" class="hidden max-w-4xl mx-auto">
+            <div class="bg-zinc-900/50 p-12 rounded-3xl border border-zinc-800">
+                <h2 class="text-4xl font-black text-white mb-8 italic">POR QUÉ CREÉ <span class="mojica-gradient">MOJICA ACADEMY</span></h2>
+                
+                <div class="space-y-6 text-zinc-400 leading-relaxed text-lg">
+                    <p>
+                        La comunidad de <span class="text-white font-bold">Multi Theft Auto</span> es enorme, pero aprender a programar Resources desde cero siempre ha sido un camino difícil y lleno de errores. 
+                        Muchos servidores mueren antes de empezar porque sus dueños no encuentran guías claras que expliquen el <span class="text-blue-400">"paso a paso"</span>.
+                    </p>
+                    <p>
+                        Decidí crear esta página porque creo en el potencial de los nuevos scripters. Mi objetivo es que cualquier persona, sin importar su nivel de conocimiento, pueda construir un servidor de <span class="text-purple-400">Rol Puro</span> profesional.
+                    </p>
+                    <p>
+                        En <span class="text-white font-bold">MOJICA ACADEMY</span>, no solo te damos un código para copiar y pegar. Te enseñamos dónde crear cada carpeta, cómo configurar el servidor y por qué cada línea de código es importante. Queremos que seas tú quien cree el próximo gran servidor de la comunidad.
+                    </p>
+                    <div class="pt-8 border-t border-zinc-800">
+                        <p class="text-sm italic">"La mejor forma de aprender es enseñando, y la mejor forma de crecer es ayudando a otros a programar sus sueños."</p>
+                        <p class="text-white font-black mt-4 uppercase tracking-[4px]">#MOJICA_DEV</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let userProgreso = [];
+        const total = 9;
+
+        const lessons = {
+            1: { title: "01. Mensaje de Bienvenida", folder: "bienvenida", step1: "Crea la carpeta <span class='folder-path'>bienvenida</span>.", meta: `<script src="s.lua" type="server" />`, lua: `addEventHandler("onPlayerJoin", root, function()\\n  outputChatBox("Bienvenido "..getPlayerName(source), source, 0, 255, 0)\\nend)` },
+            2: { title: "02. Spawn Vehículos", folder: "car_spawn", meta: `<script src="s.lua" type="server" />`, lua: `addCommandHandler("car", function(p,c,id)\\n  local x,y,z = getElementPosition(p)\\n  createVehicle(tonumber(id) or 411, x+2, y, z)\\nend)` },
+            3: { title: "03. Markers & Teleports", folder: "teleports", meta: `<script src="s.lua" type="server" />`, lua: `local m = createMarker(2485,-1667,12,"cylinder",1.5,255,255,0)\\naddEventHandler("onMarkerHit",m,function(p)\\n  setElementPosition(p, 223, 1287, 10)\\nend)` },
+            4: { title: "04. Gasolina & Motor", folder: "fuel", meta: `<script src="s.lua" type="server" />`, lua: `setTimer(function()\\n  for _,v in ipairs(getElementsByType("vehicle")) do\\n    if getVehicleEngineState(v) then\\n      local f = getElementData(v,"fuel") or 100\\n      setElementData(v,"fuel", f - 1)\\n    end\\n  end\\nend, 10000, 0)` },
+            5: { title: "05. Velocímetro DX", folder: "speedo", meta: `<script src="c.lua" type="client" />`, lua: `addEventHandler("onClientRender",root,function()\\n  local v = getPedOccupiedVehicle(localPlayer)\\n  if v then\\n    local s = getElementVelocity(v)\\n    dxDrawText(math.floor(s*180).." KM/H", 500, 700)\\n  end\\nend)` },
+            6: { title: "06. Facciones", folder: "facciones", meta: `<script src="s.lua" type="server" />`, lua: `addCommandHandler("duty", function(p)\\n  if getElementData(p,"job") == "Policial" then\\n    giveWeapon(p, 31, 100)\\n  end\\nend)` },
+            7: { title: "07. Robo a Tiendas", folder: "robos", meta: `<script src="s.lua" type="server" />`, lua: `local m = createMarker(161,-94,14,"cylinder",2,255,0,0)\\naddEventHandler("onMarkerHit",m,function(p)\\n  setTimer(function() givePlayerMoney(p, 5000) end, 10000, 1)\\nend)` },
+            8: { title: "08. Sistema de Muerte", folder: "hospital", meta: `<script src="s.lua" type="server" />`, lua: `addEventHandler("onPlayerWasted",root,function()\\n  setTimer(spawnPlayer, 5000, 1, source, 1177,-1323,14)\\nend)` },
+            9: { title: "09. Inventario", folder: "items", meta: `<script src="s.lua" type="server" />`, lua: `function darItem(p, item)\\n  local inv = getElementData(p,"inv") or {}\\n  table.insert(inv, item)\\n  setElementData(p, "inv", inv)\\nend` }
+        };
+
+        function showSection(name) {
+            document.getElementById('section-courses').classList.add('hidden');
+            document.getElementById('section-about').classList.add('hidden');
+            document.getElementById('section-' + name).classList.remove('hidden');
+        }
+
+        async function handleAuth() {
+            const user = document.getElementById('user').value;
+            const pass = document.getElementById('pass').value;
+            const res = await fetch('/auth', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ user, pass }) });
+            const result = await res.json();
+            if(result.success) {
+                currentUser = user;
+                userProgreso = result.data.progreso;
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('main-panel').classList.remove('hidden');
+                render();
+                update();
+            }
+        }
+
+        function render() {
+            const grid = document.getElementById('courses-grid');
+            grid.innerHTML = '';
+            for (let id in lessons) {
+                grid.innerHTML += `
+                    <div id="card-${id}" class="card-mojica p-8 rounded-3xl flex flex-col justify-between">
+                        <h3 class="text-xl font-bold mb-6">${lessons[id].title}</h3>
+                        <button onclick="openL(${id})" class="w-full py-3 bg-zinc-900 hover:bg-blue-600 rounded-xl font-bold text-xs uppercase tracking-widest transition-all">Ver Guía</button>
+                    </div>`;
+            }
+        }
+
+        function openL(id) {
+            const l = lessons[id];
+            Swal.fire({
+                title: l.title,
+                width: '800px',
+                background: '#0a0a0c',
+                color: '#fff',
+                showCancelButton: true,
+                confirmButtonText: 'COMPLETADO',
+                html: `
+                <div class="text-left overflow-y-auto max-h-[500px] pr-2">
+                    <span class="step-label">PASO 1: CARPETA</span>
+                    <p class="text-sm text-zinc-400">Crea la carpeta en: <span class="text-blue-400">resources/${l.folder}</span></p>
+                    <span class="step-label">PASO 2: meta.xml</span>
+                    <pre class="code-block">${l.meta.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>
+                    <span class="step-label">PASO 3: Código Lua</span>
+                    <pre class="code-block">${l.lua.replace(/\\n/g, '\n')}</pre>
+                </div>`
+            }).then(async (r) => {
+                if(r.isConfirmed) {
+                    await fetch('/update-progress', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ user: currentUser, lessonId: parseInt(id) }) });
+                    if(!userProgreso.includes(parseInt(id))) userProgreso.push(parseInt(id));
+                    update();
+                }
+            });
+        }
+
+        function update() {
+            const p = Math.round((userProgreso.length / total) * 100);
+            document.getElementById('prog-val').innerText = p + '%';
+            userProgreso.forEach(id => document.getElementById('card-' + id)?.classList.add('completed'));
+        }
+    </script>
+</body>
+</html>
